@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legado 书源可视化编辑器</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Legado 书源可视化编辑器</h1>
+        <p>在此处编辑书源规则，并实时测试解析效果。</p>
+
+        <fieldset>
+            <legend>全局配置</legend>
+            <div class="form-group">
+                <label for="proxy">HTTP/HTTPS 代理</label>
+                <input type="text" id="proxy" placeholder="例如: http://127.0.0.1:7890 (可选)">
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>✨ AI 智能生成 (详情页)</legend>
+            <div class="test-group">
+                <label for="ai-url-detail">书籍详情页URL</label>
+                <input type="text" id="ai-url-detail" placeholder="输入URL，让AI尝试自动填充下方详情页规则">
+            </div>
+            <div class="form-group">
+                <button type="button" id="ai-generate-btn" class="ai-btn">🚀 开始智能生成</button>
+            </div>
+            <pre class="result-box" id="ai-status-box"></pre>
+        </fieldset>
+
+        <form id="source-form">
+            <fieldset>
+                <legend>基本信息</legend>
+                <div class="form-group">
+                    <label for="bookSourceName">书源名称</label>
+                    <input type="text" id="bookSourceName" name="bookSourceName" placeholder="例如：我的书源" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookSourceUrl">书源URL (唯一标识)</label>
+                    <input type="text" id="bookSourceUrl" name="bookSourceUrl" placeholder="例如：www.example.com" required>
+                </div>
+                 <div class="form-group">
+                    <label for="bookSourceGroup">书源分组</label>
+                    <input type="text" id="bookSourceGroup" name="bookSourceGroup" placeholder="例如：通用, 精品">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>搜索规则</legend>
+                <div class="form-group">
+                    <label for="searchUrl">搜索地址</label>
+                    <input type="text" id="searchUrl" name="searchUrl" placeholder="https://example.com/search?key={{key}}&page={{page}}">
+                </div>
+                <div class="form-group">
+                    <label for="ruleSearch_bookList">书籍列表规则</label>
+                    <input type="text" id="ruleSearch_bookList" name="ruleSearch_bookList" placeholder="class.book-list@tag.li">
+                </div>
+                <p class="help-text">在书籍列表规则的基础上，解析以下字段：</p>
+                <div class="form-group"><label for="ruleSearch_name">书名</label><input type="text" id="ruleSearch_name" name="ruleSearch_name" placeholder="tag.h3@tag.a@text"></div>
+                <div class="form-group"><label for="ruleSearch_author">作者</label><input type="text" id="ruleSearch_author" name="ruleSearch_author" placeholder="class.author@text"></div>
+                <div class="form-group"><label for="ruleSearch_bookUrl">详情页URL</label><input type="text" id="ruleSearch_bookUrl" name="ruleSearch_bookUrl" placeholder="tag.h3@tag.a@href"></div>
+            </fieldset>
+
+            <fieldset>
+                <legend>详情页规则</legend>
+                <div class="test-group">
+                    <label for="testUrlDetail">测试用详情页URL</label>
+                    <input type="text" id="testUrlDetail" placeholder="输入一个书籍详情页面的网址进行测试">
+                </div>
+                <div class="form-group with-test">
+                    <label for="ruleBookInfo_name">书名规则</label>
+                    <input type="text" id="ruleBookInfo_name" name="ruleBookInfo_name" placeholder="class.title@text">
+                    <button type="button" class="test-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_name" data-result-output="result-detail-name">测试</button>
+                    <button type="button" class="debug-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_tocUrl" data-result-output="result-detail-tocUrl">调试</button>
+                </div>
+                <pre class="result-box" id="result-detail-name"></pre>
+                
+                <div class="form-group with-test">
+                    <label for="ruleBookInfo_author">作者规则</label>
+                    <input type="text" id="ruleBookInfo_author" name="ruleBookInfo_author" placeholder="class.author@text">
+                    <button type="button" class="test-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_author" data-result-output="result-detail-author">测试</button>
+                    <button type="button" class="debug-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_tocUrl" data-result-output="result-detail-tocUrl">调试</button>
+                </div>
+                <pre class="result-box" id="result-detail-author"></pre>
+
+                <div class="form-group with-test">
+                    <label for="ruleBookInfo_intro">简介规则</label>
+                    <input type="text" id="ruleBookInfo_intro" name="ruleBookInfo_intro" placeholder="id.intro@text">
+                    <button type="button" class="test-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_intro" data-result-output="result-detail-intro">测试</button>
+                    <button type="button" class="debug-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_tocUrl" data-result-output="result-detail-tocUrl">调试</button>
+                </div>
+                <pre class="result-box" id="result-detail-intro"></pre>
+
+                <div class="form-group with-test">
+                    <label for="ruleBookInfo_coverUrl">封面URL规则</label>
+                    <input type="text" id="ruleBookInfo_coverUrl" name="ruleBookInfo_coverUrl" placeholder="class.cover@tag.img@src">
+                    <button type="button" class="test-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_coverUrl" data-result-output="result-detail-cover">测试</button>
+                    <button type="button" class="debug-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_tocUrl" data-result-output="result-detail-tocUrl">调试</button>
+                </div>
+                <pre class="result-box" id="result-detail-cover"></pre>
+
+                <div class="form-group with-test">
+                    <label for="ruleBookInfo_tocUrl">目录页URL规则</label>
+                    <input type="text" id="ruleBookInfo_tocUrl" name="ruleBookInfo_tocUrl" placeholder="id.btn-read@href">
+                    <button type="button" class="test-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_tocUrl" data-result-output="result-detail-tocUrl">测试</button>
+                    <button type="button" class="debug-btn" data-target-url="testUrlDetail" data-rule-input="ruleBookInfo_tocUrl" data-result-output="result-detail-tocUrl">调试</button>
+                </div>
+                <pre class="result-box" id="result-detail-tocUrl"></pre>
+            </fieldset>
+            
+            <fieldset>
+                <legend>目录页规则</legend>
+                 <div class="test-group">
+                    <label for="testUrlToc">测试用目录页URL</label>
+                    <input type="text" id="testUrlToc" placeholder="输入一个书籍目录页面的网址进行测试">
+                </div>
+                <div class="form-group with-test">
+                    <label for="ruleToc_chapterList">目录列表规则</label>
+                    <input type="text" id="ruleToc_chapterList" name="ruleToc_chapterList" placeholder="id.chapter-list@tag.li">
+                    <button type="button" class="test-btn" data-target-url="testUrlToc" data-rule-input="ruleToc_chapterList" data-result-output="result-toc-chapterList">测试</button>
+                </div>
+                <pre class="result-box" id="result-toc-chapterList"></pre>
+                <p class="help-text">在目录列表规则的基础上，解析以下字段：</p>
+                <div class="form-group"><label for="ruleToc_chapterName">章节名称规则</label><input type="text" id="ruleToc_chapterName" name="ruleToc_chapterName" placeholder="tag.a@text"></div>
+                <div class="form-group"><label for="ruleToc_chapterUrl">章节URL规则</label><input type="text" id="ruleToc_chapterUrl" name="ruleToc_chapterUrl" placeholder="tag.a@href"></div>
+            </fieldset>
+
+            <fieldset>
+                <legend>正文页规则</legend>
+                 <div class="test-group">
+                    <label for="testUrlContent">测试用正文页URL</label>
+                    <input type="text" id="testUrlContent" placeholder="输入一个章节正文页面的网址进行测试">
+                </div>
+                <div class="form-group with-test">
+                    <label for="ruleContent_content">正文规则</label>
+                    <input type="text" id="ruleContent_content" name="ruleContent_content" placeholder="id.content@textNodes">
+                    <button type="button" class="test-btn" data-target-url="testUrlContent" data-rule-input="ruleContent_content" data-result-output="result-content-content">测试</button>
+                </div>
+                <pre class="result-box" id="result-content-content"></pre>
+            </fieldset>
+
+            <div class="action-buttons">
+                 <button type="button" id="generate-json-btn">生成JSON</button>
+            </div>
+        </form>
+
+        <div id="json-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <h2>生成的书源 JSON</h2>
+                <textarea id="json-output" readonly></textarea>
+                <button id="copy-json-btn">复制到剪贴板</button>
+            </div>
+        </div>
+
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
